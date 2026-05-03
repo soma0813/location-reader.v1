@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>現在地表示</title>
+
+<style>
+body {
+  margin:0;
+  font-family:sans-serif;
+  text-align:center;
+  color:#222;
+  background:#f5f6fa;
+}
+
+header {
+  background:#3f51b5;
+  color:white;
+  padding:20px;
+  font-size:26px;
+  font-weight:bold;
+}
+
+/* 言語ボタン */
+.lang-btn {
+  font-size:18px;
+  padding:12px;
+  margin:10px;
+  border:none;
+  border-radius:10px;
+  width:40%;
+  background:#e0e0e0;
+  color:black;
+  font-weight:bold;
+}
+
+.active {
+  background:#3f51b5;
+  color:white;
+}
+
+/* 見出し */
+h2 {
+  font-size:22px;
+  font-weight:bold;
+}
+
+/* 緯度・経度ラベル（重要） */
+#latLabel, #lngLabel {
+  font-size:22px;
+  font-weight:bold;
+  color:#222;
+  margin-top:15px;
+}
+
+/* 数値 */
+.big {
+  font-size:60px;
+  font-weight:bold;
+}
+
+/* 精度 */
+#acc {
+  font-size:20px;
+  font-weight:bold;
+  margin-top:10px;
+}
+
+/* 読み上げボタン */
+#speakBtn {
+  width:90%;
+  max-width:400px;
+  font-size:20px;
+  padding:16px;
+  margin-top:20px;
+  border:none;
+  border-radius:12px;
+  background:#3f51b5;
+  color:white;
+  font-weight:bold;
+}
+
+#speakBtn:active {
+  background:#2c3e9e;
+}
+</style>
+</head>
+
+<body>
+
+<header id="title">現在地表示</header>
+
+<div>
+  <button id="btnJa" class="lang-btn active" onclick="setLang('ja')">日本語</button>
+  <button id="btnEn" class="lang-btn" onclick="setLang('en')">English</button>
+</div>
+
+<h2 id="msg">現在地を読み上げてください</h2>
+
+<p id="latLabel">緯度：</p>
+<div class="big" id="lat">取得中...</div>
+
+<p id="lngLabel">経度：</p>
+<div class="big" id="lng">取得中...</div>
+
+<p id="acc">精度：取得中...</p>
+
+<button onclick="speak()" id="speakBtn">現在地を音声で伝える</button>
+
+<script>
+let lang = "ja";
+
+function setLang(l){
+  lang = l;
+
+  const titleEl = document.getElementById("title");
+  const msgEl = document.getElementById("msg");
+  const latLabelEl = document.getElementById("latLabel");
+  const lngLabelEl = document.getElementById("lngLabel");
+  const speakBtnEl = document.getElementById("speakBtn");
+  const btnJa = document.getElementById("btnJa");
+  const btnEn = document.getElementById("btnEn");
+
+  btnJa.classList.remove("active");
+  btnEn.classList.remove("active");
+
+  if(l === "ja"){
+    btnJa.classList.add("active");
+    titleEl.innerText = "現在地表示";
+    msgEl.innerText = "現在地を読み上げてください";
+    latLabelEl.innerText = "緯度：";
+    lngLabelEl.innerText = "経度：";
+    speakBtnEl.innerText = "現在地を音声で伝える";
+  } else {
+    btnEn.classList.add("active");
+    titleEl.innerText = "Current Location";
+    msgEl.innerText = "Please read your current location";
+    latLabelEl.innerText = "Latitude:";
+    lngLabelEl.innerText = "Longitude:";
+    speakBtnEl.innerText = "Speak current location";
+  }
+}
+
+function update(){
+  navigator.geolocation.getCurrentPosition(
+    function(pos){
+      const la = pos.coords.latitude.toFixed(5);
+      const lo = pos.coords.longitude.toFixed(5);
+      const ac = pos.coords.accuracy.toFixed(2);
+
+      document.getElementById("lat").innerText = la;
+      document.getElementById("lng").innerText = lo;
+
+      if(lang === "ja"){
+        document.getElementById("acc").innerText = "精度：±" + ac + "m";
+      } else {
+        document.getElementById("acc").innerText = "Accuracy: ±" + ac + "m";
+      }
+    },
+    function(){
+      document.getElementById("lat").innerText = "取得失敗";
+      document.getElementById("lng").innerText = "取得失敗";
+      document.getElementById("acc").innerText = "位置情報を許可してください";
+    }
+  );
+}
+
+function speak(){
+  const lat = document.getElementById("lat").innerText;
+  const lng = document.getElementById("lng").innerText;
+
+  let text;
+  if(lang === "ja"){
+    text = "緯度" + lat + "、経度" + lng;
+  } else {
+    text = "Latitude " + lat + " Longitude " + lng;
+  }
+
+  const uttr = new SpeechSynthesisUtterance(text);
+  uttr.rate = 0.8;
+  uttr.lang = (lang === "ja") ? "ja-JP" : "en-US";
+
+  speechSynthesis.speak(uttr);
+}
+
+update();
+setInterval(update, 5000);
+</script>
+
+</body>
+</html>
